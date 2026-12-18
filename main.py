@@ -25,7 +25,7 @@ def main_keyboard():
         [
             InlineKeyboardButton(
                 text="сообщество",
-                url="https://t.me/LUNEXCOMMUNITY"
+                url="https://t.me/LUNEXCOMMUNITYCHAT"
             ),
             InlineKeyboardButton(
                 text="канал",
