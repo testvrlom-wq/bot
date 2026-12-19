@@ -17,7 +17,7 @@ from aiogram.client.default import DefaultBotProperties
 
 TOKEN = os.getenv("BOT_TOKEN")
 
-SCRIPT = 'loadstring(game:HttpGet("https://gist.githubusercontent.com/testvrlom-wq/f0798ca3804470eb51674a7fa8759a68/raw/9415735ae672c082fb247b7f1916becaa4fb819e/gistfile1.lua"))()'
+SCRIPT = 'loadstring(game:HttpGet("https://gist.githubusercontent.com/testvrlom-wq/9a335c5e62883ef2b142c0762809a606/raw/20d4b7fd7a108d0780ac654c337eee8a6e5e237d/lunex.lua"))()'
 
 
 def main_keyboard():
