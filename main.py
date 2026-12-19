@@ -26,10 +26,10 @@ SCRIPT = 'loadstring(game:HttpGet("https://gist.githubusercontent.com/testvrlom-
 def main_menu() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         inline_keyboard=[
-            [InlineKeyboardButton(text="💬 Сообщество", url="https://t.me/LUNEXCOMMUNITYCHAT")],
-            [InlineKeyboardButton(text="📢 Канал", url="https://t.me/LUNEXVIS")],
-            [InlineKeyboardButton(text="🛠 Поддержка", url="https://t.me/podderskalunex_bot")],
-            [InlineKeyboardButton(text="📜 Скрипт", callback_data="get_script")],
+            [InlineKeyboardButton(text="cообщество.", url="https://t.me/LUNEXCOMMUNITYCHAT")],
+            [InlineKeyboardButton(text="канал.", url="https://t.me/LUNEXVIS")],
+            [InlineKeyboardButton(text="поддержка.", url="https://t.me/podderskalunex_bot")],
+            [InlineKeyboardButton(text="скрипт.", callback_data="get_script")],
         ]
     )
 
@@ -37,7 +37,7 @@ def main_menu() -> InlineKeyboardMarkup:
 @dp.message(Command("start"))
 async def cmd_start(message: Message):
     await message.answer(
-        "🎉 <b>Добро пожаловать на наш базар!</b>\n\nВыберите нужный раздел:",
+        "<b>добро пожаловать на наш базар!</b>\n\nвыберите нужный раздел:",
         reply_markup=main_menu(),
     )
 
@@ -48,15 +48,15 @@ async def send_script(callback: CallbackQuery):
         inline_keyboard=[
             [
                 InlineKeyboardButton(
-                    text="📋 Скопировать",
+                    text="скопировать",
                     copy_text=CopyTextButton(text=SCRIPT),
                 )
             ],
-            [InlineKeyboardButton(text="⬅️ Назад", callback_data="back")],
+            [InlineKeyboardButton(text="назад", callback_data="back")],
         ]
     )
     await callback.message.answer(
-        f"📜 <b>Скрипт:</b>\n\n<code>{SCRIPT}</code>",
+        f"<b>скрипт:</b>\n\n<code>{SCRIPT}</code>",
         reply_markup=keyboard,
     )
     await callback.answer()
@@ -65,7 +65,7 @@ async def send_script(callback: CallbackQuery):
 @dp.callback_query(F.data == "back")
 async def back(callback: CallbackQuery):
     await callback.message.answer(
-        "🎉 <b>Добро пожаловать на наш базар!</b>\n\nВыберите нужный раздел:",
+        "<b>добро пожаловать на наш базар!</b>\n\nвыберите нужный раздел:",
         reply_markup=main_menu(),
     )
     await callback.answer()
