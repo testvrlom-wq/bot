@@ -37,7 +37,7 @@ def main_menu() -> InlineKeyboardMarkup:
 @dp.message(Command("start"))
 async def cmd_start(message: Message):
     await message.answer(
-        "<b>добро пожаловать на наш базар!</b>\n\nвыберите нужный раздел:",
+        "<b>добро пожаловать в нашего бота..</b>\n\nвыберите нужный раздел:",
         reply_markup=main_menu(),
     )
 
@@ -65,7 +65,7 @@ async def send_script(callback: CallbackQuery):
 @dp.callback_query(F.data == "back")
 async def back(callback: CallbackQuery):
     await callback.message.answer(
-        "<b>добро пожаловать на наш базар!</b>\n\nвыберите нужный раздел:",
+        "<b>добро пожаловать в нашего бота.</b>\n\nвыберите нужный раздел:",
         reply_markup=main_menu(),
     )
     await callback.answer()
