@@ -37,7 +37,7 @@ def main_menu() -> InlineKeyboardMarkup:
 @dp.message(Command("start"))
 async def cmd_start(message: Message):
     await message.answer(
-        "<b>добро пожаловать в нашего бота..</b>\n\nвыберите нужный раздел:",
+        "<b>добро пожаловать в нашего бота.</b>\n\nвыберите нужный раздел:",
         reply_markup=main_menu(),
     )
 
