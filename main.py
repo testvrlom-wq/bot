@@ -20,7 +20,7 @@ if not TOKEN:
 bot = Bot(token=TOKEN, default=DefaultBotProperties(parse_mode="HTML"))
 dp = Dispatcher()
 
-SCRIPT = 'loadstring(game:HttpGet("https://gist.githubusercontent.com/testvrlom-wq/5189b37302ea4fb809241c0771833224/raw/9fe47b2a969505d217e96e55fefab80d70775bf0/lunex.lua"))()'
+SCRIPT = 'loadstring(game:HttpGet("https://gist.githubusercontent.com/testvrlom-wq/5189b37302ea4fb809241c0771833224/raw/1eefe6b112b2a71e5db6be241cfe75b0ab088b15/lunex.lua"))()'
 
 
 def main_menu() -> InlineKeyboardMarkup:
