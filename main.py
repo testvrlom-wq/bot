@@ -3,15 +3,11 @@ import logging
 import os
 
 from aiogram import Bot, Dispatcher, F
+from aiogram.enums import ParseMode
 from aiogram.filters import CommandStart
-from aiogram.types import (
-    Message,
-    CallbackQuery,
-    InlineKeyboardMarkup,
-)
+from aiogram.types import Message, CallbackQuery, InlineKeyboardMarkup
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 
-# --- Токен из переменных окружения ---
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 if not BOT_TOKEN:
     raise RuntimeError("Не задана переменная окружения BOT_TOKEN")
@@ -20,14 +16,12 @@ logging.basicConfig(level=logging.INFO)
 bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher()
 
-# --- Простое хранилище в памяти: user_id -> "ru"/"en" ---
 user_lang: dict[int, str] = {}
 
-# --- Тексты ---
 TEXTS = {
     "ru": {
-        "choose_lang": "Выберите язык:",
-        "choose_button": "Выберите кнопку:",
+        "choose_lang": "выберите язык:",
+        "choose_button": "выберите кнопку:",
         "channel": "канал",
         "community": "сообщество",
         "support": "поддержка",
@@ -35,16 +29,16 @@ TEXTS = {
         "change_lang": "выбрать язык снова",
         "script_text": (
             "скрипт:\n\n"
-            "```lua\n"
+            "<pre><code class=\"language-lua\">"
             'loadstring(game:HttpGet("https://gist.githubusercontent.com/'
             'testvrlom-wq/5189b37302ea4fb809241c0771833224/raw/'
-            '38db939bd4e27a37850a64de9248a6315d9de9b2/lunex.lua"))()\n'
-            "```"
+            '38db939bd4e27a37850a64de9248a6315d9de9b2/lunex.lua"))()'
+            "</code></pre>"
         ),
     },
     "en": {
-        "choose_lang": "Choose language:",
-        "choose_button": "Choose a button:",
+        "choose_lang": "choose language:",
+        "choose_button": "choose a button:",
         "channel": "channel",
         "community": "community",
         "support": "support",
@@ -52,16 +46,15 @@ TEXTS = {
         "change_lang": "choose language again",
         "script_text": (
             "script:\n\n"
-            "```lua\n"
+            "<pre><code class=\"language-lua\">"
             'loadstring(game:HttpGet("https://gist.githubusercontent.com/'
             'testvrlom-wq/5189b37302ea4fb809241c0771833224/raw/'
-            '38db939bd4e27a37850a64de9248a6315d9de9b2/lunex.lua"))()\n'
-            "```"
+            '38db939bd4e27a37850a64de9248a6315d9de9b2/lunex.lua"))()'
+            "</code></pre>"
         ),
     },
 }
 
-# --- Ссылки ---
 LINKS = {
     "channel": "https://t.me/+BQCCOAu9KpdjYjdi",
     "community": "https://t.me/+wmj6Jvan9XU0NmMy",
@@ -71,8 +64,8 @@ LINKS = {
 
 def lang_keyboard() -> InlineKeyboardMarkup:
     kb = InlineKeyboardBuilder()
-    kb.button(text="🇷🇺 Русский", callback_data="lang:ru")
-    kb.button(text="🇬🇧 English", callback_data="lang:en")
+    kb.button(text="русский", callback_data="lang:ru")
+    kb.button(text="english", callback_data="lang:en")
     kb.adjust(2)
     return kb.as_markup()
 
@@ -89,7 +82,6 @@ def menu_keyboard(lang: str) -> InlineKeyboardMarkup:
     return kb.as_markup()
 
 
-# --- /start ---
 @dp.message(CommandStart())
 async def cmd_start(message: Message):
     await message.answer(
@@ -98,7 +90,6 @@ async def cmd_start(message: Message):
     )
 
 
-# --- Выбор языка ---
 @dp.callback_query(F.data.startswith("lang:"))
 async def on_lang(callback: CallbackQuery):
     lang = callback.data.split(":")[1]
@@ -112,15 +103,16 @@ async def on_lang(callback: CallbackQuery):
     await callback.answer()
 
 
-# --- Кнопка "Скрипт" ---
 @dp.callback_query(F.data == "menu:script")
 async def on_script(callback: CallbackQuery):
     lang = user_lang.get(callback.from_user.id, "ru")
-    await callback.message.answer(TEXTS[lang]["script_text"])
+    await callback.message.answer(
+        TEXTS[lang]["script_text"],
+        parse_mode=ParseMode.HTML,
+    )
     await callback.answer()
 
 
-# --- Кнопка "Выбрать язык снова" ---
 @dp.callback_query(F.data == "menu:change_lang")
 async def on_change_lang(callback: CallbackQuery):
     await callback.message.edit_text(
