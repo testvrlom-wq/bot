@@ -16,6 +16,7 @@ logging.basicConfig(level=logging.INFO)
 bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher()
 
+# запоминаем язык: user_id -> "ru"/"en"
 user_lang: dict[int, str] = {}
 
 TEXTS = {
@@ -26,7 +27,13 @@ TEXTS = {
         "community": "сообщество",
         "support": "поддержка",
         "script": "скрипт",
+        "about": "о боте",
         "change_lang": "выбрать язык снова",
+        "about_text": (
+            "lunex bot это бот который имеет доступ к каналу а также "
+            "направляет на каналы сообщества и поддержки, он обновляется "
+            "часто и периодически чтобы заменить скрипт и т.д."
+        ),
         "script_text": (
             "скрипт:\n\n"
             "<pre><code class=\"language-lua\">"
@@ -43,7 +50,13 @@ TEXTS = {
         "community": "community",
         "support": "support",
         "script": "script",
+        "about": "about the bot",
         "change_lang": "choose language again",
+        "about_text": (
+            "lunex bot is a bot that has access to the channel and also "
+            "redirects to community and support channels, it is updated "
+            "often and periodically to replace the script and so on."
+        ),
         "script_text": (
             "script:\n\n"
             "<pre><code class=\"language-lua\">"
@@ -77,23 +90,34 @@ def menu_keyboard(lang: str) -> InlineKeyboardMarkup:
     kb.button(text=t["community"], url=LINKS["community"])
     kb.button(text=t["support"], url=LINKS["support"])
     kb.button(text=t["script"], callback_data="menu:script")
+    kb.button(text=t["about"], callback_data="menu:about")
     kb.button(text=t["change_lang"], callback_data="menu:change_lang")
-    kb.adjust(2, 2, 1)
+    kb.adjust(2, 2, 2)
     return kb.as_markup()
 
 
 @dp.message(CommandStart())
 async def cmd_start(message: Message):
-    await message.answer(
-        TEXTS["ru"]["choose_lang"],
-        reply_markup=lang_keyboard(),
-    )
+    lang = user_lang.get(message.from_user.id)
+
+    if lang:
+        # язык уже выбран ранее — сразу показываем меню на его языке
+        await message.answer(
+            TEXTS[lang]["choose_button"],
+            reply_markup=menu_keyboard(lang),
+        )
+    else:
+        # язык ещё не выбран — предлагаем выбрать
+        await message.answer(
+            TEXTS["ru"]["choose_lang"],
+            reply_markup=lang_keyboard(),
+        )
 
 
 @dp.callback_query(F.data.startswith("lang:"))
 async def on_lang(callback: CallbackQuery):
     lang = callback.data.split(":")[1]
-    user_lang[callback.from_user.id] = lang
+    user_lang[callback.from_user.id] = lang  # запоминаем язык и id
     t = TEXTS[lang]
 
     await callback.message.edit_text(
@@ -110,6 +134,13 @@ async def on_script(callback: CallbackQuery):
         TEXTS[lang]["script_text"],
         parse_mode=ParseMode.HTML,
     )
+    await callback.answer()
+
+
+@dp.callback_query(F.data == "menu:about")
+async def on_about(callback: CallbackQuery):
+    lang = user_lang.get(callback.from_user.id, "ru")
+    await callback.message.answer(TEXTS[lang]["about_text"])
     await callback.answer()
 
 
