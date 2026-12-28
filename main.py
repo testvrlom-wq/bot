@@ -38,8 +38,8 @@ TEXTS = {
             "скрипт:\n\n"
             "<pre><code class=\"language-lua\">"
             'loadstring(game:HttpGet("https://gist.githubusercontent.com/'
-            'testvrlom-wq/5189b37302ea4fb809241c0771833224/raw/'
-            '38db939bd4e27a37850a64de9248a6315d9de9b2/lunex.lua"))()'
+            'https://gist.githubusercontent.com/testvrlom-wq/5189b37302ea4fb809241c0771833224/raw/'
+            '19be80c386cd08304174c8840d3ac539c39593c0/lunex.lua"))()'
             "</code></pre>"
         ),
     },
@@ -60,9 +60,9 @@ TEXTS = {
         "script_text": (
             "script:\n\n"
             "<pre><code class=\"language-lua\">"
-            'loadstring(game:HttpGet("https://gist.githubusercontent.com/'
-            'testvrlom-wq/5189b37302ea4fb809241c0771833224/raw/'
-            '38db939bd4e27a37850a64de9248a6315d9de9b2/lunex.lua"))()'
+             'loadstring(game:HttpGet("https://gist.githubusercontent.com/'
+            'https://gist.githubusercontent.com/testvrlom-wq/5189b37302ea4fb809241c0771833224/raw/'
+            '19be80c386cd08304174c8840d3ac539c39593c0/lunex.lua"))()'
             "</code></pre>"
         ),
     },
