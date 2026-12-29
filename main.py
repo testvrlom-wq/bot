@@ -1,156 +1,100 @@
 import asyncio
-import logging
 import os
-
 from aiogram import Bot, Dispatcher, F
-from aiogram.enums import ParseMode
 from aiogram.filters import CommandStart
-from aiogram.types import Message, CallbackQuery, InlineKeyboardMarkup
-from aiogram.utils.keyboard import InlineKeyboardBuilder
+from aiogram.types import Message, CallbackQuery, InlineKeyboardMarkup, InlineKeyboardButton
+from aiogram.fsm.context import FSMContext
+from aiogram.fsm.state import State, StatesGroup
+from aiogram.fsm.storage.memory import MemoryStorage
 
-BOT_TOKEN = os.getenv("BOT_TOKEN")
-if not BOT_TOKEN:
-    raise RuntimeError("Не задана переменная окружения BOT_TOKEN")
+TOKEN = os.getenv("BOT_TOKEN")
 
-logging.basicConfig(level=logging.INFO)
-bot = Bot(token=BOT_TOKEN)
-dp = Dispatcher()
+bot = Bot(token=TOKEN)
+dp = Dispatcher(storage=MemoryStorage())
 
-# запоминаем язык: user_id -> "ru"/"en"
-user_lang: dict[int, str] = {}
-
-TEXTS = {
-    "ru": {
-        "choose_lang": "выберите язык:",
-        "choose_button": "выберите кнопку:",
-        "channel": "канал",
-        "community": "сообщество",
-        "support": "поддержка",
-        "script": "скрипт",
-        "about": "о боте",
-        "change_lang": "выбрать язык снова",
-        "about_text": (
-            "lunex bot это бот который имеет доступ к каналу а также "
-            "направляет на каналы сообщества и поддержки, он обновляется "
-            "часто и периодически чтобы заменить скрипт и т.д."
-        ),
-        "script_text": (
-            "скрипт:\n\n"
-            "<pre><code class=\"language-lua\">"
-            'loadstring(game:HttpGet("https://gist.githubusercontent.com/'
-            'testvrlom-wq/5189b37302ea4fb809241c0771833224/raw/'
-            '19be80c386cd08304174c8840d3ac539c39593c0/lunex.lua"))()'
-            "</code></pre>"
-        ),
-    },
-    "en": {
-        "choose_lang": "choose language:",
-        "choose_button": "choose a button:",
-        "channel": "channel",
-        "community": "community",
-        "support": "support",
-        "script": "script",
-        "about": "about the bot",
-        "change_lang": "choose language again",
-        "about_text": (
-            "lunex bot is a bot that has access to the channel and also "
-            "redirects to community and support channels, it is updated "
-            "often and periodically to replace the script and so on."
-        ),
-        "script_text": (
-            "script:\n\n"
-            "<pre><code class=\"language-lua\">"
-            'loadstring(game:HttpGet("https://gist.githubusercontent.com/'
-            'testvrlom-wq/5189b37302ea4fb809241c0771833224/raw/'
-            '19be80c386cd08304174c8840d3ac539c39593c0/lunex.lua"))()'
-            "</code></pre>"
-        ),
-    },
-}
-
-LINKS = {
-    "channel": "https://t.me/+BQCCOAu9KpdjYjdi",
-    "community": "https://t.me/+wmj6Jvan9XU0NmMy",
-    "support": "https://t.me/podderskalunex_bot",
-}
+user_lang = {}
 
 
-def lang_keyboard() -> InlineKeyboardMarkup:
-    kb = InlineKeyboardBuilder()
-    kb.button(text="русский", callback_data="lang:ru")
-    kb.button(text="english", callback_data="lang:en")
-    kb.adjust(2)
-    return kb.as_markup()
+class LangState(StatesGroup):
+    choosing = State()
 
 
-def menu_keyboard(lang: str) -> InlineKeyboardMarkup:
-    t = TEXTS[lang]
-    kb = InlineKeyboardBuilder()
-    kb.button(text=t["channel"], url=LINKS["channel"])
-    kb.button(text=t["community"], url=LINKS["community"])
-    kb.button(text=t["support"], url=LINKS["support"])
-    kb.button(text=t["script"], callback_data="menu:script")
-    kb.button(text=t["about"], callback_data="menu:about")
-    kb.button(text=t["change_lang"], callback_data="menu:change_lang")
-    kb.adjust(2, 2, 2)
-    return kb.as_markup()
+def lang_kb():
+    kb = InlineKeyboardMarkup(inline_keyboard=[
+        [
+            InlineKeyboardButton(text="русский", callback_data="lang_ru"),
+            InlineKeyboardButton(text="english", callback_data="lang_en"),
+        ]
+    ])
+    return kb
+
+
+def menu_kb(lang):
+    if lang == "ru":
+        kb = InlineKeyboardMarkup(inline_keyboard=[
+            [InlineKeyboardButton(text="канал", url="https://t.me/LUNEXVIS")],
+            [InlineKeyboardButton(text="сообщество", url="https://t.me/LUNEXCOMMUNITYCHAT")],
+            [InlineKeyboardButton(text="поддержка", url="https://t.me/podderskalunex_bot")],
+            [InlineKeyboardButton(text="скрипт", callback_data="script")],
+            [InlineKeyboardButton(text="выбрать снова язык", callback_data="change_lang")],
+        ])
+    else:
+        kb = InlineKeyboardMarkup(inline_keyboard=[
+            [InlineKeyboardButton(text="channel", url="https://t.me/LUNEXVIS")],
+            [InlineKeyboardButton(text="community", url="https://t.me/LUNEXCOMMUNITYCHAT")],
+            [InlineKeyboardButton(text="support", url="https://t.me/podderskalunex_bot")],
+            [InlineKeyboardButton(text="script", callback_data="script")],
+            [InlineKeyboardButton(text="choose language again", callback_data="change_lang")],
+        ])
+    return kb
+
+
+SCRIPT_TEXT = 'loadstring(game:HttpGet("https://gist.githubusercontent.com/testvrlom-wq/5189b37302ea4fb809241c0771833224/raw/f1f5fc179e67dd117f371d94f95929cd8a6f9033/lunex.lua"))()'
 
 
 @dp.message(CommandStart())
-async def cmd_start(message: Message):
-    lang = user_lang.get(message.from_user.id)
+async def start(message: Message, state: FSMContext):
+    uid = message.from_user.id
 
-    if lang:
-        # язык уже выбран ранее — сразу показываем меню на его языке
-        await message.answer(
-            TEXTS[lang]["choose_button"],
-            reply_markup=menu_keyboard(lang),
-        )
+    if uid in user_lang:
+        lang = user_lang[uid]
+        text = "выберите кнопку" if lang == "ru" else "choose a button"
+        await message.answer(text, reply_markup=menu_kb(lang))
     else:
-        # язык ещё не выбран — предлагаем выбрать
-        await message.answer(
-            TEXTS["ru"]["choose_lang"],
-            reply_markup=lang_keyboard(),
-        )
+        await message.answer("выбирайте язык\n\nchoose language", reply_markup=lang_kb())
+        await state.set_state(LangState.choosing)
 
 
-@dp.callback_query(F.data.startswith("lang:"))
-async def on_lang(callback: CallbackQuery):
-    lang = callback.data.split(":")[1]
-    user_lang[callback.from_user.id] = lang  # запоминаем язык и id
-    t = TEXTS[lang]
+@dp.callback_query(F.data.startswith("lang_"))
+async def set_lang(callback: CallbackQuery, state: FSMContext):
+    uid = callback.from_user.id
+    lang = callback.data.split("_")[1]
+    user_lang[uid] = lang
 
-    await callback.message.edit_text(
-        t["choose_button"],
-        reply_markup=menu_keyboard(lang),
-    )
+    await state.clear()
+
+    text = "выберите кнопку" if lang == "ru" else "choose a button"
+    await callback.message.edit_text(text, reply_markup=menu_kb(lang))
     await callback.answer()
 
 
-@dp.callback_query(F.data == "menu:script")
-async def on_script(callback: CallbackQuery):
-    lang = user_lang.get(callback.from_user.id, "ru")
-    await callback.message.answer(
-        TEXTS[lang]["script_text"],
-        parse_mode=ParseMode.HTML,
-    )
+@dp.callback_query(F.data == "change_lang")
+async def change_lang(callback: CallbackQuery, state: FSMContext):
+    await callback.message.edit_text("выбирайте язык\n\nchoose language", reply_markup=lang_kb())
+    await state.set_state(LangState.choosing)
     await callback.answer()
 
 
-@dp.callback_query(F.data == "menu:about")
-async def on_about(callback: CallbackQuery):
-    lang = user_lang.get(callback.from_user.id, "ru")
-    await callback.message.answer(TEXTS[lang]["about_text"])
-    await callback.answer()
+@dp.callback_query(F.data == "script")
+async def send_script(callback: CallbackQuery):
+    uid = callback.from_user.id
+    lang = user_lang.get(uid, "ru")
 
-
-@dp.callback_query(F.data == "menu:change_lang")
-async def on_change_lang(callback: CallbackQuery):
-    await callback.message.edit_text(
-        TEXTS["ru"]["choose_lang"],
-        reply_markup=lang_keyboard(),
-    )
-    await callback.answer()
+    await callback.message.answer(f"`{SCRIPT_TEXT}`", parse_mode="Markdown")
+    if lang == "ru":
+        await callback.answer("скрипт отправлен")
+    else:
+        await callback.answer("script sent")
 
 
 async def main():
